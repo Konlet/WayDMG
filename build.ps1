@@ -2,7 +2,7 @@
 Builds the DMG addon.
 
   1. Stages the addon files (the .toc and every file it lists) in builds\DMG
-  2. Zips them to dist\DMG-<version>.zip for distribution
+  2. Zips them to DMG-<version>.zip in the project root for distribution
   3. Mirrors the staged folder into the WoW AddOns folder
 
 Usage:
@@ -22,7 +22,6 @@ $name      = "DMG"
 $root      = $PSScriptRoot
 $tocPath   = Join-Path $root "$name.toc"
 $buildsDir = Join-Path $root "builds"
-$distDir   = Join-Path $root "dist"
 $stageDir  = Join-Path $buildsDir $name
 
 if (-not (Test-Path $tocPath)) { throw "Missing $tocPath" }
@@ -65,9 +64,8 @@ foreach ($file in $files) {
 }
 Write-Host "Staged $($files.Count) files in $stageDir"
 
-# Distribution zip (forward slash entry names, addon folder at the zip root)
-if (-not (Test-Path $distDir)) { New-Item -ItemType Directory -Path $distDir -Force | Out-Null }
-$zipPath = Join-Path $distDir "$name-$version.zip"
+# Distribution zip in the project root (forward slash entry names, addon folder at the zip root)
+$zipPath = Join-Path $root "$name-$version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 Add-Type -AssemblyName System.IO.Compression

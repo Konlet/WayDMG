@@ -532,33 +532,56 @@ local function resetData()
     dataZone = nil
 end
 
--- Clear the meter once per dungeon entry when the option is on. Zone tracking
--- always runs while the meter is active; the first observation after load (or
--- while already inside) only remembers the zone so a reload mid-run does not
--- wipe the meter.
+-- Stable key for the current dungeon: name plus map id when the client has it.
+local function dungeonKey()
+    if not GetInstanceInfo then
+        return nil
+    end
+    local name, _, _, _, _, _, _, mapID = GetInstanceInfo()
+    if type(name) ~= "string" or name == "" then
+        return nil
+    end
+    if plainNumber(mapID) then
+        return name .. "#" .. tostring(mapID)
+    end
+    return name
+end
+
+local function isGhostOrDead()
+    return UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") and true or false
+end
+
+-- Clear the meter once per dungeon entry when the option is on. The zone key is
+-- kept while you are dead or a ghost so releasing outside and walking back in
+-- does not look like a new run. Leaving alive clears the key. The first
+-- observation after load only remembers the zone so a reload mid-run is safe.
 local function considerDungeonReset()
     if not IsInInstance then
         return
     end
     local inInstance, instanceType = IsInInstance()
     if not inInstance or instanceType ~= "party" then
+        if lastDungeonKey and isGhostOrDead() then
+            -- Still on the same run: spirit release / corpse run outside.
+            return
+        end
         lastDungeonKey = nil
         dungeonWatchReady = true
         return
     end
-    local name = GetInstanceInfo and GetInstanceInfo() or nil
-    if type(name) ~= "string" or name == "" then
+    local key = dungeonKey()
+    if not key then
         return
     end
     if not dungeonWatchReady then
-        lastDungeonKey = name
+        lastDungeonKey = key
         dungeonWatchReady = true
         return
     end
-    if lastDungeonKey == name then
+    if lastDungeonKey == key then
         return
     end
-    lastDungeonKey = name
+    lastDungeonKey = key
     if enabled() and ns.db.resetOnDungeonEnter then
         resetData()
     end

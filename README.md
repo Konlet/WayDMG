@@ -46,7 +46,7 @@ The default look has rounded corners, no border, and a darkened header. The roun
 
 ## Auto reset and history
 
-With **Reset on dungeon enter** on (the default), the meter clears when you enter a dungeon, and again when a keystone run starts. Reloading inside a dungeon does not clear it.
+With **Reset on dungeon enter** on (the default), the meter clears when you enter a dungeon, and again when a keystone run starts. Reloading inside a dungeon does not clear it, and neither does dying, releasing, and walking back into the same dungeon. The addon remembers the dungeon zone while you are dead or a ghost; leaving alive clears that memory so the next dungeon starts fresh.
 
 Before every reset (automatic, the Reset button, or `/dmg reset`), the overall session is saved locally: zone, date, fight length, and each player's name, class, damage and DPS. The last 5 sessions are kept by default. Change that with **Saved sessions** in the General tab (0 turns history off). A new fight returns the meter to live data.
 
