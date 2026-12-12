@@ -2,7 +2,7 @@
 ## Title: DMG
 ## Notes: A small standalone damage meter built on the client's own damage meter data.
 ## Author: Waynotes
-## Version: 1.0.0
+## Version: 1.0.1
 ## Category: Combat
 ## IconTexture: Interface\AddOns\DMG\logo
 ## AllowLoadGameType: forever, camelot
